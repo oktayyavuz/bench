@@ -1,0 +1,12 @@
+#!/bin/sh
+# Testte systemd, editör ve tarayıcının yerine geçer.
+A="$(basename "$0")"; echo "$A $*" >> "$C/istekler.txt"
+case "$A" in
+  systemd-run) case "$*" in
+      *--scope*) while [ "$1" != -- ]; do shift; done; shift; exec "$@" ;;
+      *) cd "$HOME/Projects/Atlas"; echo "  Local: http://localhost:5659" > "$G/gunluk"; python3 -m http.server 5659 --bind 127.0.0.1 >/dev/null 2>&1 & echo $! > "$G/sunucu" ;; esac ;;
+  systemctl) case "$*" in *is-active*) [ -f "$G/sunucu" ] && echo active ;; *InvocationID*) [ -f "$G/sunucu" ] && echo abc ;; *stop*) [ -f "$G/sunucu" ] && kill "$(cat "$G/sunucu")"; rm -f "$G/sunucu" "$G/gunluk" ;; esac ;;
+  journalctl) cat "$G/gunluk" ;;
+  code|antigravity) sleep .3; exec konsole --separate --desktopfile code -e sleep 60 ;;
+  xdg-open) exec konsole --separate --desktopfile tarayici -e sleep 60 ;;
+esac
