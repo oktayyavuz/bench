@@ -49,7 +49,10 @@ fn main() -> ExitCode {
     }
     if gonder("ac") { return ExitCode::SUCCESS; }
     dinle();
+    // Dosya seçme penceresi masaüstünün kendisinden (portal) gelsin. Başlatılan programlara geçmesin diye hemen silinir.
+    unsafe { std::env::set_var("QT_QPA_PLATFORMTHEME", "xdgdesktopportal"); }
     let mut app = QGuiApplication::new();
+    unsafe { std::env::remove_var("QT_QPA_PLATFORMTHEME"); }
     QGuiApplication::set_desktop_file_name(&QString::from(KIMLIK));
     if let Some(a) = app.as_mut() { a.set_application_name(&QString::from("bench")); }
     let mut m = QQmlApplicationEngine::new();
